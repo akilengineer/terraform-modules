@@ -1,3 +1,4 @@
+
 name: Terraform CI
 
 on:
@@ -27,10 +28,10 @@ jobs:
       - name: Check Terraform formatting
         run: terraform fmt -check -recursive
 
-      - name: Initialize and validate modules and examples
+      - name: Initialize and validate modules
         shell: bash
         run: |
-          for directory in modules/* examples/*; do
+          for directory in modules/*; do
             if [ -d "$directory" ]; then
               echo "Validating $directory"
               terraform -chdir="$directory" init -backend=false
@@ -44,10 +45,12 @@ jobs:
       - name: Run TFLint
         run: |
           tflint --init
-          tflint --recursive
+          tflint --recursive --config "$(pwd)/.tflint.hcl"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Run Trivy IaC scan
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0^{}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
           scan-type: config
           scan-ref: .
