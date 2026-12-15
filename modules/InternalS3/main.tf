@@ -1,41 +1,53 @@
+module "cloudfront" {
+  source  = "terraform-aws-modules/cloudfront/aws"
+  version = "6.8.0"
 
-module "s3_bucket" {
-  source  = "terraform-aws-modules/s3-bucket/aws"
-  version = "5.18.0"
+  # Distribution configuration
+  enabled             = true
+  comment             = var.comment
+  aliases             = var.aliases
+  default_root_object = var.default_root_object
+  price_class         = var.price_class
+  is_ipv6_enabled     = true
 
-  # Bucket configuration
-  bucket        = "${lower(var.bucket_name)}-s3"
-  force_destroy = var.force_destroy
-
-  # Versioning
-  versioning = {
-    enabled = var.versioning_enabled
-  }
-
-  # Public access protection
-  attach_public_policy = true
-
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-
-  # Ownership controls
-  control_object_ownership = true
-  object_ownership         = "BucketOwnerEnforced"
-
-  # Server-side encryption
-  server_side_encryption_configuration = {
-    rule = {
-      apply_server_side_encryption_by_default = {
-        sse_algorithm = "AES256"
-      }
+  # S3 origin access control
+  origin_access_control = {
+    s3 = {
+      description      = "CloudFront access to S3"
+      origin_type      = "s3"
+      signing_behavior = "always"
+      signing_protocol = "sigv4"
     }
   }
 
-  # Enforce secure transport
-  attach_deny_insecure_transport_policy = true
-  attach_require_latest_tls_policy      = true
+  # S3 origin
+  origin = {
+    s3 = {
+      domain_name               = var.origin_domain_name
+      origin_access_control_key = "s3"
+    }
+  }
+
+  # Default cache behavior
+  default_cache_behavior = {
+    target_origin_id       = "s3"
+    viewer_protocol_policy = "redirect-to-https"
+
+    allowed_methods = ["GET", "HEAD", "OPTIONS"]
+    cached_methods  = ["GET", "HEAD"]
+
+    compress          = true
+    cache_policy_name = "Managed-CachingOptimized"
+  }
+
+  # Viewer certificate
+  viewer_certificate = var.certificate_arn != null ? {
+    acm_certificate_arn      = var.certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
+    } : {
+    cloudfront_default_certificate = true
+  }
 
   # Resource tags
   tags = var.tags

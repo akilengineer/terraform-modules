@@ -1,20 +1,19 @@
-
-output "bucket_id" {
-  description = "Name of the S3 bucket."
-  value       = module.s3_bucket.s3_bucket_id
+output "distribution_id" {
+  description = "ID of the CloudFront distribution."
+  value       = module.cloudfront.cloudfront_distribution_id
 }
 
-output "bucket_arn" {
-  description = "ARN of the S3 bucket."
-  value       = module.s3_bucket.s3_bucket_arn
+output "distribution_arn" {
+  description = "ARN of the CloudFront distribution."
+  value       = module.cloudfront.cloudfront_distribution_arn
 }
 
-output "bucket_regional_domain_name" {
-  description = "Regional domain name of the S3 bucket."
-  value       = module.s3_bucket.s3_bucket_bucket_regional_domain_name
+output "distribution_domain_name" {
+  description = "Domain name assigned to the CloudFront distribution."
+  value       = module.cloudfront.cloudfront_distribution_domain_name
 }
 
-output "bucket_region" {
-  description = "AWS region where the S3 bucket is created."
-  value       = module.s3_bucket.s3_bucket_region
+output "distribution_hosted_zone_id" {
+  description = "CloudFront hosted zone ID for Route 53 alias records."
+  value       = module.cloudfront.cloudfront_distribution_hosted_zone_id
 }
