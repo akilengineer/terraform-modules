@@ -1,40 +1,28 @@
-variable "origin_domain_name" {
-  description = "Domain name of the S3 origin serving website content."
+
+variable "bucket_name" {
+  description = "Name of the S3 bucket."
   type        = string
+
+  validation {
+    condition     = length(var.bucket_name) >= 3 && length(var.bucket_name) <= 63
+    error_message = "The bucket name must be between 3 and 63 characters."
+  }
 }
 
-variable "aliases" {
-  description = "Alternate domain names associated with the CloudFront distribution."
-  type        = list(string)
-  default     = []
+variable "force_destroy" {
+  description = "Allow Terraform to delete a bucket containing objects."
+  type        = bool
+  default     = false
 }
 
-variable "certificate_arn" {
-  description = "ARN of the ACM certificate in us-east-1 for the custom domain."
-  type        = string
-  default     = null
-}
-
-variable "default_root_object" {
-  description = "Object CloudFront returns when a viewer requests the distribution root."
-  type        = string
-  default     = "index.html"
-}
-
-variable "price_class" {
-  description = "CloudFront price class controlling the edge locations used."
-  type        = string
-  default     = "PriceClass_100"
-}
-
-variable "comment" {
-  description = "Comment describing the CloudFront distribution."
-  type        = string
-  default     = "Managed by Terraform"
+variable "versioning_enabled" {
+  description = "Enable versioning for the S3 bucket."
+  type        = bool
+  default     = true
 }
 
 variable "tags" {
-  description = "Tags to apply to the CloudFront distribution."
+  description = "Tags to apply to the S3 bucket."
   type        = map(string)
   default     = {}
 }
