@@ -36,8 +36,8 @@ module "cloudfront" {
     allowed_methods = ["GET", "HEAD", "OPTIONS"]
     cached_methods  = ["GET", "HEAD"]
 
-    compress          = true
-    cache_policy_name = "Managed-CachingOptimized"
+    compress        = true
+    cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
   }
 
   # Viewer certificate
