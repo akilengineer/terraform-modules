@@ -52,6 +52,44 @@ For example, `My-Application-Prod` becomes `my-application-prod-s3`.
 | force_destroy | Allow deletion of non-empty buckets | bool | false |
 | versioning_enabled | Enable bucket versioning | bool | true |
 | tags | Tags applied to the bucket | map(string) | {} |
+| attach_policy | Merge `policy` into the bucket policy | bool | false |
+| policy | Additional bucket policy JSON | string | null |
+
+## Adding to the Bucket Policy
+
+An S3 bucket has a single bucket policy, and this module already manages it to enforce HTTPS. **Do not create a separate `aws_s3_bucket_policy` for a bucket made by this module.** Both resources would replace each other's policy on every apply.
+
+Pass extra statements through the module instead. They are merged with the HTTPS-only rules into one policy:
+
+```hcl
+data "aws_iam_policy_document" "cloudfront_access" {
+  statement {
+    actions   = ["s3:GetObject"]
+    resources = ["${module.s3.bucket_arn}/*"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "AWS:SourceArn"
+      values   = [module.cloudfront.distribution_arn]
+    }
+  }
+}
+
+module "s3" {
+  source = "git::https://github.com/akilengineer/terraform-modules.git//modules/InternalS3?ref=v0.1.3"
+
+  bucket_name   = "my-application"
+  attach_policy = true
+  policy        = data.aws_iam_policy_document.cloudfront_access.json
+}
+```
+
+`attach_policy` is a separate `true`/`false` setting rather than being inferred from `policy`, because `policy` is often unknown until apply, such as when it refers to a CloudFront distribution that doesn't exist yet. Terraform must know at plan time whether the policy resource exists.
 
 ## Outputs
 

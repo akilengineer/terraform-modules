@@ -37,6 +37,13 @@ module "s3_bucket" {
   attach_deny_insecure_transport_policy = true
   attach_require_latest_tls_policy      = true
 
+  # Additional bucket policy supplied by the caller.
+  # The community module merges it with the HTTPS-only rules above into a
+  # single bucket policy, so callers must not create their own
+  # aws_s3_bucket_policy for this bucket.
+  attach_policy = var.attach_policy
+  policy        = var.policy
+
   # Resource tags
   tags = var.tags
 }
