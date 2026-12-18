@@ -26,3 +26,20 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "attach_policy" {
+  description = "Merge the JSON in `policy` into the bucket policy alongside the module's HTTPS-only rules."
+  type        = bool
+  default     = false
+}
+
+variable "policy" {
+  description = "Additional bucket policy JSON, such as CloudFront read access. Used only when attach_policy is true."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = !var.attach_policy || var.policy != null
+    error_message = "When attach_policy is true, policy must contain a bucket policy JSON document."
+  }
+}
